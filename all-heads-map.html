@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>All zodiac heads — combined dispersal map</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700&family=EB+Garamond:ital,wght@0,400;0,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #0e1218;
+      --bg-panel: #151b24;
+      --bronze: #c9a227;
+      --bronze-dim: rgba(201, 162, 39, 0.35);
+      --text: #e8e4dc;
+      --text-muted: #9a948a;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: "DM Sans", system-ui, sans-serif;
+      background: var(--bg-deep);
+      color: var(--text);
+      overflow: hidden;
+    }
+    #map {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background: #1a222d;
+    }
+    .leaflet-container {
+      font-family: inherit;
+      background: #1a222d;
+    }
+    .top-bar {
+      position: fixed;
+      z-index: 20;
+      top: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      padding: 0.65rem 1rem;
+      background: rgba(14, 18, 24, 0.92);
+      border-bottom: 1px solid var(--bronze-dim);
+      pointer-events: none;
+    }
+    .top-bar > * { pointer-events: auto; }
+    .top-bar h1 {
+      margin: 0;
+      font-family: "EB Garamond", Garamond, serif;
+      font-weight: 600;
+      font-size: clamp(1rem, 2.5vw, 1.35rem);
+      line-height: 1.2;
+    }
+    .top-bar .sub {
+      margin: 0.2rem 0 0;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      max-width: 36rem;
+      line-height: 1.4;
+    }
+    .top-bar a.back {
+      flex-shrink: 0;
+      background: var(--bg-panel);
+      border: 1px solid var(--bronze-dim);
+      color: var(--text);
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      text-decoration: none;
+      font-family: inherit;
+    }
+    .top-bar a.back:hover { border-color: var(--bronze); }
+    .legend {
+      position: fixed;
+      z-index: 18;
+      bottom: 1rem;
+      left: 1rem;
+      max-width: min(380px, 94vw);
+      max-height: min(52vh, 420px);
+      overflow-y: auto;
+      background: rgba(14, 18, 24, 0.94);
+      border: 1px solid rgba(201, 162, 39, 0.25);
+      border-radius: 10px;
+      padding: 0.65rem 0.75rem;
+      font-size: 0.68rem;
+      line-height: 1.35;
+      color: var(--text-muted);
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+    }
+    .legend strong { color: var(--text); display: block; margin-bottom: 0.35rem; font-size: 0.75rem; }
+    .legend .animals {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.15rem 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .legend .anim-row {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .legend .swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.7);
+    }
+    .legend .routes {
+      margin-top: 0.4rem;
+      padding-top: 0.4rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.65rem;
+    }
+    .legend .rw {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin: 0.15rem 0;
+    }
+    .legend .ln {
+      width: 26px;
+      height: 3px;
+      border-radius: 2px;
+      flex-shrink: 0;
+      background: #888;
+    }
+    .legend .ln.solid { background: #bcd4d1; }
+    .legend .ln.dash {
+      background: repeating-linear-gradient(90deg, #9aa69d, #9aa69d 5px, transparent 5px, transparent 9px);
+    }
+    .legend .ln.sparse {
+      background: repeating-linear-gradient(90deg, #6d7a78, #6d7a78 2px, transparent 2px, transparent 10px);
+    }
+    .legend .ln.frag {
+      background: repeating-linear-gradient(90deg, #c97b63, #c97b63 2px, transparent 2px, transparent 6px);
+    }
+  </style>
+</head>
+<body>
+  <header class="top-bar">
+    <div>
+      <h1>All twelve heads — combined traces</h1>
+      <p class="sub">Every animal’s route from Yuanmingyuan (Haiyantang) is drawn in its own color. Line pattern still encodes <em>route certainty</em> (documented / reported / inferred / disputed). Many markers stack at the shared origin.</p>
+    </div>
+    <a class="back" href="fountain-demo.html">← Fountain demo</a>
+  </header>
+
+  <div id="map" aria-label="World map, all zodiac dispersal traces"></div>
+
+  <aside class="legend" aria-label="Legend">
+    <strong>Animals (markers &amp; lines)</strong>
+    <div class="animals" id="animalLegend"></div>
+    <strong>Route line pattern</strong>
+    <div class="routes">
+      <div class="rw"><span class="ln solid"></span> Documented transfer</div>
+      <div class="rw"><span class="ln dash"></span> Reported / partial trail</div>
+      <div class="rw"><span class="ln sparse"></span> Inferred gap</div>
+      <div class="rw"><span class="ln frag"></span> Disputed / speculative</div>
+    </div>
+  </aside>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="zodiac-traces.js"></script>
+  <script>
+    const TRACE_COLORS = {
+      Rat: '#e57373',
+      Ox: '#81c784',
+      Tiger: '#ffb74d',
+      Rabbit: '#ba68c8',
+      Dragon: '#64b5f6',
+      Snake: '#aed581',
+      Horse: '#ff8a65',
+      Goat: '#b0bec5',
+      Monkey: '#ffd54f',
+      Rooster: '#f06292',
+      Dog: '#a1887f',
+      Pig: '#4db6ac',
+    };
+
+    function escapeHtml(t) {
+      if (t == null || t === '') return '';
+      return String(t)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function legStyle(certainty) {
+      const map = {
+        documented: { weight: 2, dashArray: null, opacity: 0.9 },
+        reported: { weight: 2, dashArray: '10 8', opacity: 0.82 },
+        inferred: { weight: 2, dashArray: '4 14', opacity: 0.65 },
+        disputed: { weight: 2, dashArray: '2 6', opacity: 0.78 },
+      };
+      return map[certainty] || map.inferred;
+    }
+
+    function stopRadius(certainty) {
+      const r = { confirmed: 8, high: 7, reported: 6, disputed: 6, unknown: 5 };
+      return r[certainty] || 5;
+    }
+
+    function stopPopup(animal, s) {
+      let h = `<strong style="color:${TRACE_COLORS[animal]}">${escapeHtml(animal)}</strong><br>` +
+        `<strong>${escapeHtml(s.label)}</strong><br>` +
+        `<span style="opacity:0.9">${escapeHtml(s.periodLabel)}</span><br>` +
+        `<strong>Stay:</strong> ${escapeHtml(s.durationLabel)}<br>` +
+        `<strong>Location certainty:</strong> ${escapeHtml(STOP_CERT_LABEL[s.certainty] || s.certainty)}`;
+      if (s.detail) h += `<br><span style="font-size:0.85em;opacity:0.85">${escapeHtml(s.detail)}</span>`;
+      return h;
+    }
+
+    function legPopup(animal, leg, fromLabel, toLabel) {
+      let h = `<strong style="color:${TRACE_COLORS[animal]}">${escapeHtml(animal)}</strong><br>` +
+        `<strong>Movement</strong> — ${escapeHtml(fromLabel)} → ${escapeHtml(toLabel)}<br>` +
+        `<strong>When:</strong> ${escapeHtml(leg.periodLabel)}<br>` +
+        `<strong>Duration / span:</strong> ${escapeHtml(leg.durationLabel)}<br>` +
+        `<strong>Route certainty:</strong> ${escapeHtml(LEG_CERT_LABEL[leg.certainty] || leg.certainty)}`;
+      if (leg.note) h += `<br><span style="font-size:0.85em;opacity:0.85">${escapeHtml(leg.note)}</span>`;
+      return h;
+    }
+
+    const map = L.map('map', { zoomControl: true, attributionControl: true });
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+      attribution: '&copy; OpenStreetMap &copy; CARTO',
+      subdomains: 'abcd',
+      maxZoom: 19,
+    }).addTo(map);
+
+    const lineLayer = L.layerGroup().addTo(map);
+    const markerLayer = L.layerGroup().addTo(map);
+    const allBounds = [];
+
+    ZODIAC_ORDER.forEach((animal) => {
+      const color = TRACE_COLORS[animal];
+      const m = HEAD_META[animal];
+      if (!m) return;
+      const stops = m.stops || [];
+      const legs = m.legs || [];
+
+      for (let i = 0; i < stops.length - 1; i++) {
+        const a = stops[i];
+        const b = stops[i + 1];
+        const leg = legs[i];
+        if (!leg) continue;
+        const stl = legStyle(leg.certainty);
+        L.polyline([[a.lat, a.lon], [b.lat, b.lon]], {
+          color: color,
+          weight: stl.weight,
+          opacity: stl.opacity,
+          dashArray: stl.dashArray,
+        }).bindPopup(legPopup(animal, leg, a.label, b.label)).addTo(lineLayer);
+        allBounds.push([a.lat, a.lon], [b.lat, b.lon]);
+      }
+
+      stops.forEach((s, i) => {
+        const isLast = i === stops.length - 1;
+        const r = stopRadius(s.certainty) + (isLast ? 1 : 0);
+        L.circleMarker([s.lat, s.lon], {
+          radius: r,
+          fillColor: color,
+          color: '#fff',
+          weight: 2,
+          fillOpacity: 0.88,
+        }).bindPopup(stopPopup(animal, s)).addTo(markerLayer);
+        allBounds.push([s.lat, s.lon]);
+      });
+    });
+
+    if (allBounds.length) {
+      map.fitBounds(L.latLngBounds(allBounds), { padding: [56, 56], maxZoom: 5 });
+    } else {
+      map.setView([35, 105], 3);
+    }
+
+    const legEl = document.getElementById('animalLegend');
+    ZODIAC_ORDER.forEach((animal) => {
+      const row = document.createElement('div');
+      row.className = 'anim-row';
+      row.innerHTML = `<span class="swatch" style="background:${TRACE_COLORS[animal]}"></span><span>${animal}</span>`;
+      legEl.appendChild(row);
+    });
+  </script>
+</body>
+</html>
