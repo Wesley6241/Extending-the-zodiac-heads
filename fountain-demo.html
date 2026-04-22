@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Haiyantang — Digital twin & dispersal traces (demo)</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #0e1218;
+      --bg-panel: #151b24;
+      --bronze: #c9a227;
+      --bronze-dim: rgba(201, 162, 39, 0.35);
+      --teal: #3d6d6b;
+      --text: #e8e4dc;
+      --text-muted: #9a948a;
+      --trace-known: #7eb8b5;
+      --trace-disputed: #c97b63;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: "DM Sans", system-ui, sans-serif;
+      background: var(--bg-deep);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    #map {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background: #1a222d;
+    }
+
+    .leaflet-container {
+      font-family: inherit;
+      background: #1a222d;
+    }
+
+    /* Intro — landing: project image5 + readable overlay */
+    .intro {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: clamp(1rem, 4vw, 3rem);
+      background-color: var(--bg-deep);
+      transition: transform 1.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 1s ease;
+      transform-origin: 50% 45%;
+    }
+
+    .intro::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: url("images/image5.png") center / cover no-repeat;
+      z-index: 0;
+    }
+
+    .intro::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        165deg,
+        rgba(14, 18, 24, 0.82) 0%,
+        rgba(14, 18, 24, 0.76) 35%,
+        rgba(14, 18, 24, 0.9) 100%
+      );
+      z-index: 1;
+    }
+
+    body.demo-map .intro {
+      transform: scale(0.35);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .intro-inner {
+      position: relative;
+      z-index: 2;
+      max-width: 720px;
+      text-align: center;
+    }
+
+    .intro h1 {
+      font-family: "EB Garamond", Garamond, "Palatino Linotype", Palatino, "Times New Roman", serif;
+      font-weight: 400;
+      font-size: clamp(1.75rem, 4.5vw, 2.75rem);
+      line-height: 1.15;
+      margin: 0 0 0.75rem;
+      letter-spacing: -0.02em;
+    }
+
+    .intro .sub {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--bronze);
+      margin-bottom: 1.25rem;
+    }
+
+    .intro p.lead {
+      font-size: clamp(0.95rem, 2vw, 1.05rem);
+      line-height: 1.65;
+      color: var(--text-muted);
+      margin: 0 0 1.5rem;
+    }
+
+    .intro p.lead em {
+      color: var(--text);
+      font-style: italic;
+    }
+
+    .zodiac-ring {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 0.55rem;
+      justify-content: center;
+      max-width: 520px;
+      margin: 0 auto 0.75rem;
+    }
+
+    @media (max-width: 520px) {
+      .zodiac-ring {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .zodiac-btn {
+      width: 100%;
+      aspect-ratio: 1;
+      max-width: 4.35rem;
+      margin: 0 auto;
+      border-radius: 50%;
+      border: 2px solid var(--bronze-dim);
+      background: var(--bg-panel);
+      cursor: pointer;
+      padding: 0;
+      overflow: hidden;
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .zodiac-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+
+    .zodiac-btn:hover {
+      transform: scale(1.08);
+      border-color: var(--bronze);
+      box-shadow: 0 0 0 3px var(--bronze-dim);
+    }
+
+    .zodiac-btn:focus-visible {
+      outline: 2px solid var(--bronze);
+      outline-offset: 2px;
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .landing-credits {
+      position: relative;
+      z-index: 2;
+      font-size: 0.72rem;
+      line-height: 1.45;
+      color: rgba(232, 228, 220, 0.65);
+      max-width: 520px;
+      margin: 0.5rem auto 0;
+    }
+
+    .landing-credits a {
+      color: var(--bronze);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .hud-thumb {
+      width: 100%;
+      max-height: 120px;
+      object-fit: contain;
+      border-radius: 6px;
+      margin-bottom: 0.5rem;
+      background: rgba(0, 0, 0, 0.25);
+    }
+
+    /* HUD on top of map */
+    .hud {
+      position: fixed;
+      z-index: 20;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      pointer-events: none;
+    }
+
+    .hud > * { pointer-events: auto; }
+
+    .hud-card {
+      background: rgba(14, 18, 24, 0.88);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(201, 162, 39, 0.2);
+      border-radius: 10px;
+      padding: 0.85rem 1.1rem;
+      max-width: min(380px, 92vw);
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    .hud-card h2 {
+      margin: 0 0 0.35rem;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .hud-card .meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .back-btn {
+      background: var(--bg-panel);
+      border: 1px solid var(--bronze-dim);
+      color: var(--text);
+      padding: 0.5rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .back-btn:hover { border-color: var(--bronze); }
+
+    .map-legend {
+      position: fixed;
+      z-index: 18;
+      bottom: 1rem;
+      left: 1rem;
+      max-width: min(340px, 94vw);
+      background: rgba(14, 18, 24, 0.92);
+      border: 1px solid rgba(201, 162, 39, 0.25);
+      border-radius: 10px;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.72rem;
+      line-height: 1.4;
+      color: var(--text-muted);
+      pointer-events: none;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    body:not(.demo-map) .map-legend { display: none; }
+
+    .map-legend strong { color: var(--text); display: block; margin-bottom: 0.35rem; font-size: 0.78rem; }
+
+    .map-legend .row {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin: 0.2rem 0;
+    }
+
+    .map-legend .sw {
+      width: 28px;
+      height: 4px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .map-legend .sw.solid { background: #bcd4d1; }
+    .map-legend .sw.dash { background: repeating-linear-gradient(90deg, #9aa69d, #9aa69d 6px, transparent 6px, transparent 10px); height: 3px; }
+    .map-legend .sw.sparse { background: repeating-linear-gradient(90deg, #6d7a78, #6d7a78 3px, transparent 3px, transparent 12px); opacity: 0.8; }
+    .map-legend .sw.frag { background: repeating-linear-gradient(90deg, #c97b63, #c97b63 2px, transparent 2px, transparent 6px); opacity: 0.75; }
+
+    .map-legend .mk {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+    }
+
+    .map-legend .mk.c-conf { background: #e8c547; }
+    .map-legend .mk.c-high { background: #7eb8b5; }
+    .map-legend .mk.c-rep { background: #9aab8c; }
+    .map-legend .mk.c-dis { background: #c97b63; }
+    .map-legend .mk.c-unk { background: #5c5c5c; }
+
+    .hud-timeline {
+      margin-top: 0.65rem;
+      padding-top: 0.5rem;
+      border-top: 1px solid rgba(201, 162, 39, 0.2);
+      font-size: 0.76rem;
+      line-height: 1.45;
+      color: var(--text-muted);
+      max-height: 38vh;
+      overflow-y: auto;
+    }
+
+    .hud-timeline ol {
+      margin: 0;
+      padding-left: 1.1rem;
+    }
+
+    .hud-timeline li { margin-bottom: 0.45rem; }
+
+    .hud-timeline .p { color: var(--text); font-weight: 600; }
+    .hud-timeline .d { font-size: 0.7rem; opacity: 0.9; }
+    .hud-timeline .badge {
+      display: inline-block;
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      margin-top: 0.15rem;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .hud-timeline .badge.b-conf { color: #e8c547; }
+    .hud-timeline .badge.b-high { color: #7eb8b5; }
+    .hud-timeline .badge.b-reported { color: #9aab8c; }
+    .hud-timeline .badge.b-disputed { color: #c97b63; }
+    .hud-timeline .badge.b-unknown { color: #8a8a8a; }
+
+    .hud-timeline li.move-leg {
+      list-style: none;
+      margin-left: -0.15rem;
+      padding: 0.35rem 0 0.4rem 0.75rem;
+      border-left: 3px solid rgba(126, 184, 181, 0.4);
+      margin-bottom: 0.35rem;
+    }
+
+    .hud-timeline li.move-leg .p { font-weight: 600; font-size: 0.72rem; color: var(--text-muted); }
+    .hud-timeline li.move-leg.doc { border-left-color: #bcd4d1; }
+    .hud-timeline li.move-leg.rep { border-left-color: #9aa69d; }
+    .hud-timeline li.move-leg.inf { border-left-color: #6d7a78; }
+    .hud-timeline li.move-leg.dis { border-left-color: #c97b63; }
+  </style>
+</head>
+<body>
+  <div id="map" aria-hidden="true"></div>
+
+  <div class="intro" id="intro">
+    <div class="intro-inner">
+      <p class="sub">Entry — digital reconstruction</p>
+      <h1>Photogrammetric reconstruction of the fountain</h1>
+      <p class="lead">
+        Several academic teams have used 18th-century copperplate engravings
+        (<em>Xiyang Lou</em> prints) to build <strong>3D digital twins</strong> of the original
+        water-clock mechanism. Those models often pair <strong>VR</strong> or
+        <strong>fluid simulation</strong> to show how water would have issued from each
+        zodiac mouth to mark the hours—<em>here, each head is a portal from that
+        reconstructed “complete” clock to its real-world dispersal after 1860.</em>
+      </p>
+      <p class="hint">Tap a bronze head to zoom out to the world map and trace its documented or reported path.</p>
+      <div class="zodiac-ring" id="zodiacRing" role="list"></div>
+      <p class="landing-credits">
+        Landing background: <strong>images/image5.png</strong> (your research asset).
+        Bronze head thumbnails: local <strong>images/heads/*.jpg</strong> (run <code>images/heads/download.ps1</code> if missing).
+        Source: <a href="https://commons.wikimedia.org/wiki/Category:Old_Summer_Palace_bronze_heads" target="_blank" rel="noopener">Wikimedia Commons</a>
+        — see <strong>images/heads/CREDITS.txt</strong> for file names and licenses.
+      </p>
+    </div>
+  </div>
+
+  <div class="hud">
+    <div class="hud-card" id="hudCard" hidden>
+      <img class="hud-thumb" id="hudThumb" alt="" width="320" height="160" hidden />
+      <h2 id="hudTitle">—</h2>
+      <div class="meta" id="hudMeta"></div>
+      <p id="hudBody" style="margin:0;font-size:0.85rem;color:var(--text-muted);"></p>
+      <p id="hudPhotoCredit" style="margin:0.5rem 0 0;font-size:0.72rem;color:var(--text-muted);"></p>
+      <div class="hud-timeline" id="hudTimeline" hidden></div>
+    </div>
+    <button type="button" class="back-btn" id="backBtn" hidden>← Back to fountain</button>
+  </div>
+
+  <div class="map-legend" id="mapLegend" aria-hidden="true">
+    <strong>Map key</strong>
+    <div class="row"><span class="sw solid"></span> Movement: well-documented transfer</div>
+    <div class="row"><span class="sw dash"></span> Reported / partial paper trail</div>
+    <div class="row"><span class="sw sparse"></span> Inferred gap (no stop-by-stop record)</div>
+    <div class="row"><span class="sw frag"></span> Disputed or speculative route</div>
+    <div style="margin:0.4rem 0 0.15rem;font-size:0.7rem;opacity:0.85;">Locations</div>
+    <div class="row"><span class="mk c-conf"></span> Confirmed site / custody</div>
+    <div class="row"><span class="mk c-high"></span> High confidence</div>
+    <div class="row"><span class="mk c-rep"></span> Reported in press / interviews</div>
+    <div class="row"><span class="mk c-dis"></span> Disputed authenticity or place</div>
+    <div class="row"><span class="mk c-unk"></span> Unknown after 1860</div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script>
+    /** Shared origin for all twelve heads: Haiyantang water-clock at Yuanmingyuan (Old Summer Palace). */
+    const YMY = { lat: 40.0083, lon: 116.2936, label: 'Yuanmingyuan (圆明园) — Haiyantang zodiac fountain' };
+    const PARIS = { lat: 48.8566, lon: 2.3522, label: 'Paris (auction / collections)' };
+    const HK = { lat: 22.3193, lon: 114.1694, label: 'Hong Kong (auctions)' };
+    const NYC = { lat: 40.7128, lon: -74.0060, label: 'New York area (reported provenance)' };
+    const TAIPEI = { lat: 25.0330, lon: 121.5654, label: 'Taiwan (reported private holdings)' };
+    const MACAU = { lat: 22.1987, lon: 113.5439, label: 'Macau (Ho / exhibition)' };
+    const NMC = { lat: 39.9042, lon: 116.3914, label: 'National Museum of China' };
+    const POLY = { lat: 39.9208, lon: 116.4336, label: 'Poly Art Museum' };
+    const FRONT_ROYAL = { lat: 38.9187, lon: -78.1947, label: 'Virginia (unverified dog-head claim)' };
+    const YMY_HORSE_RETURN = { lat: 40.00935, lon: 116.2955, label: 'Zhengjue Temple, Yuanmingyuan (returned horse)' };
+
+    function st(lat, lon, label, periodLabel, durationLabel, certainty, detail) {
+      return { lat, lon, label, periodLabel, durationLabel, certainty, detail };
+    }
+
+    const STOP_CERT_LABEL = {
+      confirmed: 'Confirmed site / custody',
+      high: 'High confidence',
+      reported: 'Reported / press interview',
+      disputed: 'Disputed authenticity or place',
+      unknown: 'Unknown after 1860',
+    };
+
+    const LEG_CERT_LABEL = {
+      documented: 'Documented transfer',
+      reported: 'Reported / partial paper trail',
+      inferred: 'Inferred gap',
+      disputed: 'Disputed or speculative',
+    };
+
+    /** Local thumbs under images/heads/; src = Wikimedia fallback if file missing. */
+    const HEAD_PHOTOS = {
+      Rat: {
+        localSrc: 'images/heads/rat.jpg',
+        src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/dc/VM_Yuanmingyuan_Haiyantang_Mouse_4428.jpg/250px-VM_Yuanmingyuan_Haiyantang_Mouse_4428.jpg',
+        commons: 'https://commons.wikimedia.org/wiki/File:VM_Yuanmingyuan_Haiyantang_Mouse_4428.jpg',
+      },
+      Ox: {
+        localSrc: 'images/heads/ox.jpg',
+        src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Beijing_-_Ox_head_of_the_old_summer_palace_-_reproduction.jpg/250px-Beijing_-_Ox_head_of_the_old_summer_palace_-_reproduction.jpg',
+        commons: 'https://commons.wikimedia.org/wiki/File:Beijing_-_Ox_head_of_the_old_summer_palace_-_reproduction.jpg',
+        note: 'File name: reproduction / display copy in Beijing.',
+      },
+      Tiger: {
+        localSrc: 'images/heads/tiger.jpg',
+        src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/bc/Beijing_-_Tiger_head_of_the_old_summer_palace_-_reproduction.jpg/250px-Beijing_-_Tiger_head_of_the_old_summer_palace_-_reproduction.jpg',
+        commons: 'https://commons.wikimedia.org/wiki/File:Beijing_-_Tiger_head_of_the_old_summer_palace_-_reproduction.jpg',
+        note: 'File name: reproduction / display copy.',
+      },
+      Rabbit: {
+        localSrc: 'images/heads/rabbit.jpg',
+        src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/VM_Yuanmingyuan_Haiyantang_bronze_heads_4434.jpg/250px-VM_Yuanmingyuan_Haiyantang_bronze_heads_4434.jpg',
+        commons: 'https://commons.wikimedia.org/wiki/File:VM_Yuanmingyuan_Haiyantang_bronze_heads_4434.jpg',
+      },
+      Dragon: {
+        localSrc: 'images/heads/dragon.jpg',
+        src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/%E5%9C%86%E6%98%8E%E5%9B%AD%E9%BE%99%E9%A6%96.JPG/250px-%E5%9C%86%E6%98%8E%E5%9B%AD%E9%BE%99%E9%A6%96.JPG',
+        commons: 'https://commons.wikimedia.org/wiki/File:%E5%9C%86%E6%98%8E%E5%9B%AD%E9%BE%99%E9%A6%96.JPG',
+        note: 'Provenance contested; image is a published photo of a claimed dragon head.',
+      },
+      Snake: {
+        localSrc: 'images/heads/snake.jpg',
+        src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Bronze_snake_head.JPG/250px-Bronze_snake_head.JPG',
+        commons: 'https://commons.wikimedia.org/wiki/File:Bronze_snake_head.JPG',
+        note: 'Commons file may depict a replica or unverified example—not the lost original.',
+      },
+      Horse: {
+        localSrc: 'images/heads/horse.jpg',
+        src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Bronze_Horse_Head_Grand_Lisboa_05.jpg/250px-Bronze_Horse_Head_Grand_Lisboa_05.jpg',
+        commons: 'https://commons.wikimedia.org/wiki/File:Bronze_Horse_Head_Grand_Lisboa_05.jpg',
+        note: 'Macau Grand Lisboa exhibition (pre-return).',
+      },
+      Goat: {
+        localSrc: 'images/heads/goat.jpg',
+        src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f7/Bronze_goat_head.JPG/250px-Bronze_goat_head.JPG',
+        commons: 'https://commons.wikimedia.org/wiki/File:Bronze_goat_head.JPG',
+        note: 'Sheep/goat head status disputed; treat as illustrative photo only.',
+      },
+      Monkey: {
+        localSrc: 'images/heads/monkey.jpg',
+        src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Beijing_-_Monkey_head_of_the_old_summer_palace_-_reproduction.jpg/250px-Beijing_-_Monkey_head_of_the_old_summer_palace_-_reproduction.jpg',
+        commons: 'https://commons.wikimedia.org/wiki/File:Beijing_-_Monkey_head_of_the_old_summer_palace_-_reproduction.jpg',
+        note: 'File name: reproduction / display copy.',
+      },
+      Rooster: {
+        localSrc: 'images/heads/rooster.jpg',
+        src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/VM_Yuanmingyuan_Haiyantang_bronze_heads_4433.jpg/250px-VM_Yuanmingyuan_Haiyantang_bronze_heads_4433.jpg',
+        commons: 'https://commons.wikimedia.org/wiki/File:VM_Yuanmingyuan_Haiyantang_bronze_heads_4433.jpg',
+      },
+      Dog: {
+        localSrc: 'images/heads/dog.jpg',
+        src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f6/%E5%9C%86%E6%98%8E%E5%9B%AD%E7%8B%97%E9%A6%96.JPG/250px-%E5%9C%86%E6%98%8E%E5%9B%AD%E7%8B%97%E9%A6%96.JPG',
+        commons: 'https://commons.wikimedia.org/wiki/File:%E5%9C%86%E6%98%8E%E5%9B%AD%E7%8B%97%E9%A6%96.JPG',
+        note: 'Authenticity of dog head contested.',
+      },
+      Pig: {
+        localSrc: 'images/heads/pig.jpg',
+        src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/Beijing_-_Pig_head_of_the_old_summer_palace_-_reproduction.jpg/250px-Beijing_-_Pig_head_of_the_old_summer_palace_-_reproduction.jpg',
+        commons: 'https://commons.wikimedia.org/wiki/File:Beijing_-_Pig_head_of_the_old_summer_palace_-_reproduction.jpg',
+        note: 'File name: reproduction / display copy.',
+      },
+    };
+
+    const ZODIAC_ORDER = ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig'];
+
+    const LEG_POLY = [
+      { certainty: 'inferred', periodLabel: 'Oct 1860 – ~1980s', durationLabel: '~120 yr (opaque)', note: 'Private circulation in Europe / Asia; few verified checkpoints.' },
+      { certainty: 'reported', periodLabel: '1980s – Oct 2000', durationLabel: 'variable', note: 'Taiwan-linked provenance frequently repeated in secondary accounts.' },
+      { certainty: 'documented', periodLabel: 'Oct 2000 onward', durationLabel: 'days–months', note: 'Hong Kong auctions → Beijing Poly custody.' },
+    ];
+
+    const STOPS_POLY = [
+      st(YMY.lat, YMY.lon, YMY.label, 'c. 1750 – Oct 1860', '~110 yr in situ (est.)', 'confirmed', 'Part of the Jesuit-engineered water clock; looted during the Second Opium War.'),
+      st(TAIPEI.lat, TAIPEI.lon, 'Taiwan (reported private collection)', '1980s – Oct 2000', 'years (uncertain)', 'reported', 'Often cited in reporting on the Poly sale cluster; not a continuous public record.'),
+      st(HK.lat, HK.lon, 'Hong Kong (Poly sale cluster)', 'Oct 2000', 'auction cycle', 'high', 'Sotheby’s / Poly Group acquisitions for ox, tiger, and monkey are widely reported.'),
+      st(POLY.lat, POLY.lon, POLY.label, '2000 – present', 'ongoing', 'confirmed', 'Public display at Poly Art Museum, Beijing.'),
+    ];
+
+    const HEAD_META = {
+      Rat: {
+        status: 'located',
+        notes: 'Saint Laurent–Bergé; contested 2009 Paris sale; Pinault donation 2013.',
+        stops: [
+          st(YMY.lat, YMY.lon, YMY.label, 'c. 1750 – Oct 1860', '~110 yr in situ (est.)', 'confirmed', 'Looted in 1860; later European private holdings.'),
+          st(PARIS.lat, PARIS.lon, 'Paris (Saint Laurent–Bergé; Pinault)', '2009 – Jun 2013', '~4 yr', 'high', 'Feb 2009 Christie\u2019s sale drew state protest; winning bid unpaid; 2013 donation to China.'),
+          st(NMC.lat, NMC.lon, NMC.label, 'Jun 2013 – present', 'ongoing', 'confirmed', 'Entered the National Museum of China after the Pinault ceremony.'),
+        ],
+        legs: [
+          { certainty: 'inferred', periodLabel: 'Oct 1860 – 2009', durationLabel: '~149 yr (opaque)', note: 'European and private holdings without a continuous public inventory.' },
+          { certainty: 'documented', periodLabel: '2013', durationLabel: 'weeks–months', note: 'Handover, customs, and museum allocation.' },
+        ],
+      },
+      Ox: {
+        status: 'located',
+        notes: 'Poly Group, Hong Kong 2000; earlier circulation often linked to Taiwan.',
+        stops: STOPS_POLY.slice(),
+        legs: LEG_POLY.slice(),
+      },
+      Tiger: {
+        status: 'located',
+        notes: 'Same Poly Hong Kong 2000 cluster as ox & monkey.',
+        stops: STOPS_POLY.slice(),
+        legs: LEG_POLY.slice(),
+      },
+      Rabbit: {
+        status: 'located',
+        notes: 'Same arc as rat; now National Museum of China.',
+        stops: [
+          st(YMY.lat, YMY.lon, YMY.label, 'c. 1750 – Oct 1860', '~110 yr in situ (est.)', 'confirmed', 'Looted in 1860; later European private holdings.'),
+          st(PARIS.lat, PARIS.lon, 'Paris (Saint Laurent–Bergé; Pinault)', '2009 – Jun 2013', '~4 yr', 'high', 'Rabbit paired with rat in the same collection arc and donation.'),
+          st(NMC.lat, NMC.lon, NMC.label, 'Jun 2013 – present', 'ongoing', 'confirmed', 'National Museum of China custody.'),
+        ],
+        legs: [
+          { certainty: 'inferred', periodLabel: 'Oct 1860 – 2009', durationLabel: '~149 yr (opaque)', note: 'Private circulation; sparse checkpoints.' },
+          { certainty: 'documented', periodLabel: '2013', durationLabel: 'weeks–months', note: 'Donation and museum allocation.' },
+        ],
+      },
+      Dragon: {
+        status: 'disputed',
+        notes: 'Taiwan interview claim; 2018 Paris small-auction reports—authenticity debated.',
+        stops: [
+          st(YMY.lat, YMY.lon, YMY.label, 'c. 1750 – Oct 1860', '~110 yr in situ (est.)', 'confirmed', 'Looted in 1860; dragon head remains contested if seen again.'),
+          st(TAIPEI.lat, TAIPEI.lon, TAIPEI.label, '2009 (press interview)', 'uncertain span', 'reported', 'Collector claim to Taiwanese media—not universally accepted.'),
+          st(PARIS.lat, PARIS.lon, 'Paris (2018 small-auction reports)', '2018', 'brief window', 'disputed', 'Bronze head offered in a minor sale; identification as the Yuanmingyuan dragon debated.'),
+        ],
+        legs: [
+          { certainty: 'inferred', periodLabel: 'Oct 1860 – 2009', durationLabel: '~149 yr (opaque)', note: 'No verified public trace for most of this span.' },
+          { certainty: 'reported', periodLabel: '2009 – 2018', durationLabel: 'uncertain', note: 'Relies on interview and dealer reporting.' },
+          { certainty: 'disputed', periodLabel: '2018', durationLabel: 'days', note: 'Auction episode; authenticity and identity contested.' },
+        ],
+      },
+      Snake: {
+        status: 'unknown',
+        notes: 'No confirmed public trace after 1860.',
+        stops: [
+          st(YMY.lat, YMY.lon, YMY.label, 'c. 1750 – Oct 1860', '~110 yr last documented on site', 'confirmed', 'No verified public sighting of the original after looting; map shows last certain locale only.'),
+        ],
+        legs: [],
+      },
+      Horse: {
+        status: 'located',
+        notes: 'Stanley Ho purchase 2007; Macau display; donated to heritage agency; Yuanmingyuan from 2020.',
+        stops: [
+          st(YMY.lat, YMY.lon, YMY.label, 'c. 1750 – Oct 1860', '~110 yr in situ (est.)', 'confirmed', 'Looted in 1860; later reappeared in dealer / private hands.'),
+          st(TAIPEI.lat, TAIPEI.lon, 'Taiwan (reported private seller)', 'pre-2007', 'years (uncertain)', 'reported', 'Often named in reporting prior to Stanley Ho’s purchase—treat as high-level provenance, not a full chain of title.'),
+          st(MACAU.lat, MACAU.lon, 'Macau — Grand Lisboa exhibition', '2007 – 2019 (est.)', '~12 yr on display', 'high', 'Ho purchased the head for exhibition before pledging repatriation.'),
+          st(YMY_HORSE_RETURN.lat, YMY_HORSE_RETURN.lon, YMY_HORSE_RETURN.label, 'Nov 2019 – 2020', 'return + install', 'confirmed', 'Handed to the national heritage agency; later installed at Zhengjue Temple in Yuanmingyuan.'),
+        ],
+        legs: [
+          { certainty: 'inferred', periodLabel: 'Oct 1860 – ~2007', durationLabel: '~147 yr (opaque)', note: 'Private circulation; Macau purchase is the next documented public milestone.' },
+          { certainty: 'documented', periodLabel: '2007', durationLabel: 'transaction', note: 'Stanley Ho acquisition widely reported in Hong Kong / Macau press.' },
+          { certainty: 'documented', periodLabel: '2019 – 2020', durationLabel: 'months', note: 'Formal donation and reinstallation in Beijing—distinct from the Haiyantang fountain coordinates.' },
+        ],
+      },
+      Goat: {
+        status: 'unknown',
+        notes: 'Still missing; only origin plotted.',
+        stops: [
+          st(YMY.lat, YMY.lon, YMY.label, 'c. 1750 – Oct 1860', '~110 yr last documented on site', 'confirmed', 'Sheep/goat head not publicly recovered; illustrative photos may show replicas.'),
+        ],
+        legs: [],
+      },
+      Monkey: {
+        status: 'located',
+        notes: 'Poly Group, Hong Kong 2000.',
+        stops: STOPS_POLY.slice(),
+        legs: LEG_POLY.slice(),
+      },
+      Rooster: {
+        status: 'unknown',
+        notes: 'Still missing.',
+        stops: [
+          st(YMY.lat, YMY.lon, YMY.label, 'c. 1750 – Oct 1860', '~110 yr last documented on site', 'confirmed', 'Rooster head not publicly recovered; last certain locale only.'),
+        ],
+        legs: [],
+      },
+      Dog: {
+        status: 'disputed',
+        notes: '2003 Hong Kong sale cancelled; 2009 Virginia thrift-store story unverified.',
+        stops: [
+          st(YMY.lat, YMY.lon, YMY.label, 'c. 1750 – Oct 1860', '~110 yr in situ (est.)', 'confirmed', 'Looted in 1860; later claims are contested.'),
+          st(HK.lat, HK.lon, 'Hong Kong (Sotheby’s listing, 2003)', '2003', 'cancelled sale', 'disputed', 'Auction halted after state objection; object identity and current custody unclear.'),
+          st(FRONT_ROYAL.lat, FRONT_ROYAL.lon, FRONT_ROYAL.label, '2009 (tabloid claim)', 'unverified', 'disputed', '“Thrift store” story—no museum authentication on record in this demo’s sources.'),
+        ],
+        legs: [
+          { certainty: 'inferred', periodLabel: 'Oct 1860 – 2003', durationLabel: '~143 yr (opaque)', note: 'No continuous public custody record.' },
+          { certainty: 'disputed', periodLabel: '2003 – 2009', durationLabel: 'uncertain', note: 'Links Hong Kong episode to a U.S. tabloid narrative; chain of movement not verified.' },
+        ],
+      },
+      Pig: {
+        status: 'located',
+        notes: 'U.S. owner to repatriation fund; Ho funded; Poly Art Museum.',
+        stops: [
+          st(YMY.lat, YMY.lon, YMY.label, 'c. 1750 – Oct 1860', '~110 yr in situ (est.)', 'confirmed', 'Looted in 1860; later held privately in the United States.'),
+          st(NYC.lat, NYC.lon, NYC.label, '~1987 – 2003', '~16 yr (reported)', 'high', 'Private American ownership prior to the repatriation fund purchase—dates vary slightly by account.'),
+          st(POLY.lat, POLY.lon, POLY.label, '2003 – present', 'ongoing', 'confirmed', 'Acquired via repatriation fund backed by Stanley Ho; Beijing display.'),
+        ],
+        legs: [
+          { certainty: 'inferred', periodLabel: 'Oct 1860 – ~1987', durationLabel: '~127 yr (opaque)', note: 'Private circulation after looting.' },
+          { certainty: 'documented', periodLabel: '2003', durationLabel: 'months', note: 'Fund purchase and transfer to Poly—widely reported repatriation pathway.' },
+        ],
+      },
+    };
+
+    let map;
+    let lineLayer;
+    let markerLayer;
+
+    function escapeHtml(t) {
+      if (t == null || t === '') return '';
+      return String(t)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function stopStyle(certainty) {
+      const map = {
+        confirmed: { r: 11, fill: '#e8c547', weight: 2 },
+        high: { r: 9, fill: '#7eb8b5', weight: 2 },
+        reported: { r: 8, fill: '#9aab8c', weight: 2 },
+        disputed: { r: 8, fill: '#c97b63', weight: 2 },
+        unknown: { r: 7, fill: '#5c5c5c', weight: 2 },
+      };
+      return map[certainty] || map.unknown;
+    }
+
+    function legStyle(certainty) {
+      const map = {
+        documented: { color: '#bcd4d1', weight: 4, dashArray: null, opacity: 0.92 },
+        reported: { color: '#9aa69d', weight: 3, dashArray: '10 8', opacity: 0.88 },
+        inferred: { color: '#6d7a78', weight: 2, dashArray: '4 14', opacity: 0.72 },
+        disputed: { color: '#c97b63', weight: 2, dashArray: '2 6', opacity: 0.82 },
+      };
+      return map[certainty] || map.inferred;
+    }
+
+    function stopPopup(s) {
+      let h = `<strong>${escapeHtml(s.label)}</strong><br>` +
+        `<span style="opacity:0.9">${escapeHtml(s.periodLabel)}</span><br>` +
+        `<strong>Stay:</strong> ${escapeHtml(s.durationLabel)}<br>` +
+        `<strong>Location certainty:</strong> ${escapeHtml(STOP_CERT_LABEL[s.certainty] || s.certainty)}`;
+      if (s.detail) h += `<br><span style="font-size:0.85em;opacity:0.85">${escapeHtml(s.detail)}</span>`;
+      return h;
+    }
+
+    function legPopup(leg, fromLabel, toLabel) {
+      let h = `<strong>Movement</strong> — ${escapeHtml(fromLabel)} → ${escapeHtml(toLabel)}<br>` +
+        `<strong>When:</strong> ${escapeHtml(leg.periodLabel)}<br>` +
+        `<strong>Duration / span:</strong> ${escapeHtml(leg.durationLabel)}<br>` +
+        `<strong>Route certainty:</strong> ${escapeHtml(LEG_CERT_LABEL[leg.certainty] || leg.certainty)}`;
+      if (leg.note) h += `<br><span style="font-size:0.85em;opacity:0.85">${escapeHtml(leg.note)}</span>`;
+      return h;
+    }
+
+    function setImgSrcWithFallback(img, ph) {
+      if (!ph) return;
+      img.onerror = null;
+      if (ph.localSrc) {
+        img.onerror = function onLocalFail() {
+          this.onerror = null;
+          this.src = ph.src;
+        };
+        img.src = ph.localSrc;
+      } else {
+        img.src = ph.src;
+      }
+    }
+
+    function initMap() {
+      map = L.map('map', { zoomControl: true, attributionControl: true });
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; OpenStreetMap &copy; CARTO',
+        subdomains: 'abcd',
+        maxZoom: 19,
+      }).addTo(map);
+      map.setView([35, 105], 3);
+      lineLayer = L.layerGroup().addTo(map);
+      markerLayer = L.layerGroup().addTo(map);
+    }
+
+    function showTrace(animal) {
+      const m = HEAD_META[animal];
+      if (!m) return;
+
+      lineLayer.clearLayers();
+      markerLayer.clearLayers();
+
+      const stops = m.stops || [];
+      const legs = m.legs || [];
+
+      for (let i = 0; i < stops.length - 1; i++) {
+        const a = stops[i];
+        const b = stops[i + 1];
+        const leg = legs[i];
+        if (!leg) continue;
+        const style = legStyle(leg.certainty);
+        L.polyline([[a.lat, a.lon], [b.lat, b.lon]], {
+          color: style.color,
+          weight: style.weight,
+          opacity: style.opacity,
+          dashArray: style.dashArray,
+        }).bindPopup(legPopup(leg, a.label, b.label)).addTo(lineLayer);
+      }
+
+      stops.forEach((s, i) => {
+        const stl = stopStyle(s.certainty);
+        const isLast = i === stops.length - 1;
+        const r = stl.r + (isLast ? 1 : 0);
+        L.circleMarker([s.lat, s.lon], {
+          radius: r,
+          fillColor: stl.fill,
+          color: '#fff',
+          weight: stl.weight,
+          fillOpacity: 0.92,
+        }).bindPopup(stopPopup(s)).addTo(markerLayer);
+      });
+
+      const latlngs = stops.map((s) => [s.lat, s.lon]);
+      const bounds = L.latLngBounds(latlngs);
+      map.flyToBounds(bounds.pad(0.18), { duration: 1.35, easeLinearity: 0.25 });
+
+      const tl = document.getElementById('hudTimeline');
+      if (stops.length === 0) {
+        tl.hidden = true;
+        tl.innerHTML = '';
+      } else {
+        tl.hidden = false;
+        let html = '<ol>';
+        const stopBadgeClass = { confirmed: 'b-conf', high: 'b-high', reported: 'b-reported', disputed: 'b-disputed', unknown: 'b-unknown' };
+        stops.forEach((s, i) => {
+          const bClass = stopBadgeClass[s.certainty] || 'b-unknown';
+          html += `<li><span class="p">${escapeHtml(s.label)}</span><br>` +
+            `<span class="d">${escapeHtml(s.periodLabel)} · stay: ${escapeHtml(s.durationLabel)}</span><br>` +
+            `<span class="badge ${bClass}">${escapeHtml(STOP_CERT_LABEL[s.certainty] || s.certainty)}</span>`;
+          if (s.detail) html += `<br><span class="d">${escapeHtml(s.detail)}</span>`;
+          html += '</li>';
+          if (i < stops.length - 1 && legs[i]) {
+            const lg = legs[i];
+            const legCls = lg.certainty === 'documented' ? 'doc' : lg.certainty === 'reported' ? 'rep' : lg.certainty === 'disputed' ? 'dis' : 'inf';
+            html += `<li class="move-leg ${legCls}"><span class="p">→ ${escapeHtml(stops[i].label)} → ${escapeHtml(stops[i + 1].label)}</span><br>` +
+              `<span class="d">${escapeHtml(lg.periodLabel)} · ${escapeHtml(lg.durationLabel)}</span><br>` +
+              `<span class="badge">${escapeHtml(LEG_CERT_LABEL[lg.certainty] || lg.certainty)}</span>`;
+            if (lg.note) html += `<br><span class="d">${escapeHtml(lg.note)}</span>`;
+            html += '</li>';
+          }
+        });
+        html += '</ol>';
+        tl.innerHTML = html;
+      }
+
+      document.getElementById('hudCard').hidden = false;
+      document.getElementById('hudTitle').textContent = animal;
+      document.getElementById('hudMeta').textContent =
+        m.status === 'located' ? 'Timeline + certainty encoding (see map key)' :
+        m.status === 'disputed' ? 'Disputed / incomplete trail — verify in sources' :
+        'Unknown after looting — last certain site only';
+      document.getElementById('hudBody').textContent = m.notes;
+
+      const ph = HEAD_PHOTOS[animal];
+      const thumb = document.getElementById('hudThumb');
+      const cred = document.getElementById('hudPhotoCredit');
+      if (ph) {
+        setImgSrcWithFallback(thumb, ph);
+        thumb.alt = `${animal} bronze head (photo)`;
+        thumb.hidden = false;
+        const parts = [];
+        if (ph.commons) {
+          parts.push(`<a href="${ph.commons}" target="_blank" rel="noopener" style="color:var(--bronze);">Wikimedia Commons</a>`);
+        }
+        if (ph.note) parts.push(ph.note);
+        cred.innerHTML = parts.join(' · ');
+      } else {
+        thumb.hidden = true;
+        cred.textContent = '';
+      }
+    }
+
+    function openMapMode(animal) {
+      document.body.classList.add('demo-map');
+      document.getElementById('backBtn').hidden = false;
+      document.getElementById('map').removeAttribute('aria-hidden');
+      document.getElementById('mapLegend').setAttribute('aria-hidden', 'false');
+      requestAnimationFrame(() => {
+        if (!map) {
+          initMap();
+          map.invalidateSize();
+        } else {
+          map.invalidateSize();
+        }
+        showTrace(animal);
+      });
+    }
+
+    function closeMapMode() {
+      document.body.classList.remove('demo-map');
+      document.getElementById('backBtn').hidden = true;
+      document.getElementById('hudCard').hidden = true;
+      document.getElementById('map').setAttribute('aria-hidden', 'true');
+      document.getElementById('mapLegend').setAttribute('aria-hidden', 'true');
+      const tl = document.getElementById('hudTimeline');
+      tl.hidden = true;
+      tl.innerHTML = '';
+    }
+
+    const ring = document.getElementById('zodiacRing');
+    ZODIAC_ORDER.forEach((key) => {
+      const ph = HEAD_PHOTOS[key];
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'zodiac-btn';
+      b.title = ph && ph.note ? `${key} — ${ph.note}` : key;
+      b.setAttribute('aria-label', `Show dispersal trace: ${key}`);
+      const img = document.createElement('img');
+      if (ph) setImgSrcWithFallback(img, ph);
+      else img.removeAttribute('src');
+      img.alt = key;
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      b.appendChild(img);
+      b.addEventListener('click', () => openMapMode(key));
+      ring.appendChild(b);
+    });
+
+    document.getElementById('backBtn').addEventListener('click', closeMapMode);
+  </script>
+</body>
+</html>

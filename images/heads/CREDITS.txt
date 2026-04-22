@@ -1,0 +1,14 @@
+Bronze zodiac head photos (250–500px thumbnails) from Wikimedia Commons.
+Re-run download.ps1 or retry-500.ps1 if files are missing or are HTML error pages (small byte size).
+
+Category: https://commons.wikimedia.org/wiki/Category:Old_Summer_Palace_bronze_heads
+
+Per-file pages and licenses:
+- rat: File:VM_Yuanmingyuan_Haiyantang_Mouse_4428.jpg
+- ox/tiger/monkey/pig: Beijing reproduction display photos (filenames state "reproduction")
+- rabbit/rooster: VM_Yuanmingyuan_Haiyantang_bronze_heads_*.jpg
+- dragon/dog: Chinese-filename JPGs on Commons
+- snake/goat: Bronze_*_head.JPG (verify object identity on file page)
+- horse: Bronze_Horse_Head_Grand_Lisboa_05.jpg
+
+Wikimedia thumbnail width policy: https://w.wiki/GHai (use 250, 330, 500, etc.)

@@ -1,0 +1,206 @@
+================================================================================
+Haiyantang bronze heads — map demo: design note & integration ideas
+================================================================================
+(Plain text, English — companion to fountain-demo.html, zodiac-heads-map-data,
+ and Bronze Heads of the Summer Palace - Research.md)
+
+--------------------------------------------------------------------------------
+1. What this map is trying to do
+--------------------------------------------------------------------------------
+
+The interactive map is not a single “true line” for each animal. It is a structured
+visual argument: every zodiac head is shown leaving the same origin — the
+Haiyantang water-clock at Yuanmingyuan (Old Summer Palace) — and then moving
+through time and space as history, press reports, and museum statements allow.
+
+Technically, the demo encodes two layers:
+
+  A) STOPS (places where a head is argued to have “stayed” for a while)
+     - Each stop has: a period label, a “how long” label, a certainty level for
+       the *location* (confirmed, high confidence, reported, disputed, unknown),
+       and a short note.
+     - Markers vary in size and color so visitors can read *confidence* at a
+       glance, not only geography.
+
+  B) LEGS (movements between consecutive stops)
+     - Each segment has its own line style: solid for well-documented transfers,
+       dashed for partial or press-based trails, sparse dashes for inferred gaps,
+       and a “fragile” pattern for disputed or speculative routes.
+     - Clicking a segment opens a popup that names the route certainty and the
+       rough time span — this separates *what we know about the move* from
+       *what we know about the place*.
+
+The side panel timeline mirrors the same order: place → movement → place. That
+redundancy is intentional: some people learn from the map, others from a list.
+
+All twelve heads share the same geographic origin in the dataset (Yuanmingyuan /
+Haiyantang). Current custody or “last known” sites differ; the map makes that
+contrast visible.
+
+--------------------------------------------------------------------------------
+2. Aligning with the existing research document (Research.md)
+--------------------------------------------------------------------------------
+
+You now have more than one place where “facts” appear. Use this hierarchy so
+nothing contradicts itself in front of a jury or a museum partner:
+
+  • Single source of truth for the *interactive map and coordinates*
+      — zodiac-heads-map-data.en.json (and the twin .json), plus the traces
+        hard-coded in fountain-demo.html. These include originSiteId = yuanmingyuan
+        for all twelve animals, keyDates, and meta.references with suggested
+        citations.
+
+  • The long-form research file (Bronze Heads of the Summer Palace - Research.md)
+      — keeps the 2009 status table, compass / sexagenary context, clepsydra
+        background, and precedents (Ai Weiwei, photogrammetry, Allahyari, etc.).
+        Treat that table as a *historical snapshot*, not as the current state of
+        every head. Later returns (e.g. Pinault donation, horse at Yuanmingyuan)
+        live in the JSON + demo.
+
+  • Recommended footnote for Research.md (short, paste-ready):
+      “The March 2009 table above is preserved as a documentary snapshot. For
+      current pins, dates, and bibliography used in the map prototype, see
+      zodiac-heads-map-data.en.json and fountain-demo.html.”
+
+  • Terminology: the markdown table uses “Sheep”; the map dataset uses “Goat”
+      for the same zodiac seat. Add one line in Research.md that both English
+      labels refer to the same missing head — avoids looking like two different
+      artefacts.
+
+  • Citations: when a sentence states a *current location or a dated event*
+      after 2009, prefer the JSON suggestedCitation entries. When the sentence
+      is *cultural mechanism* (clepsydra, compass, looting context), keep the
+      MIT / BBC / GQ / etc. links already in Research.md.
+
+--------------------------------------------------------------------------------
+3. How this combines with Research.md themes & precedents
+--------------------------------------------------------------------------------
+
+  • Research Provocation (loss vs. cycle): The doc asks whether the “loss” of the
+    physical heads breaks the zodiac cycle or whether the cycle continues
+    digitally / symbolically. Map A is the sober historical dispersal. Map B
+    (QR network, below) is an optional *present-tense* answer: the cycle of
+    attention and care can be plotted by participants — without claiming that
+    plot is provenance.
+
+  • Compass / cosmogram: In the doc, time and space are linked at Yuanmingyuan.
+    Map B can be framed honestly as a *new*, crowd-drawn “constellation” of where
+    people encounter the story today — not a reconstruction of Qing dynasty
+    cardinal layout. The contrast with Map A is the teaching moment.
+
+  • Photogrammetric reconstruction (already in Research.md): Matches the demo
+    landing page (Xiyang Lou, VR/fluid sim). The QR landing page can deep-link
+    back into that “complete clock” before showing dispersal or opt-in.
+
+  • Ai Weiwei (copy vs. original, scale): Aligns with the pottery layer: workshop
+    pieces are symbolic / metaphorical, not fakes passed off as national treasures.
+    The demo’s “Why pottery?” panel states the paste-error vs. metaphor honesty;
+    keep that language consistent if you add a workshop paragraph to Research.md.
+
+  • Morehshin Allahyari (Material Speculation — data inside the object): Merch
+    with a QR code is a light parallel: the physical souvenir is the carrier;
+    the scan opens the digital layer. Citing Allahyari next to the QR idea in
+    Research.md ties the merch concept to coursework precedents you already use.
+
+--------------------------------------------------------------------------------
+4. Merchandise QR code — “new zodiac network” (Map B)
+--------------------------------------------------------------------------------
+
+Historical dispersal is fixed in the past (and partly opaque). A complementary
+layer can be *live and collective*: cultural products (文创) — postcards, clay
+tiles from a workshop, small casts, bookmarks — carry a QR code tied to *one*
+zodiac animal (rat, ox, tiger, …).
+
+Scan flow (conceptual):
+
+  1) The code opens a lightweight web page (or deep link into your demo).
+  2) With consent, the device offers to record one datum: approximate world
+     position (coarse geolocation or user-chosen city) + timestamp + which
+     animal the merch represents.
+  3) The server stores anonymized entries (no need for accounts if you design
+     for privacy-first aggregation).
+
+What you get over time:
+
+  • Map B — “where these objects (and their stories) are *now*” — is *not*
+    historical provenance. It is a present-tense pattern: tourism, gifts,
+    classrooms, diaspora communities pinning a voluntary memory.
+
+  • Juxtapose Map A (curated, citation-backed, 1750–today) and Map B (opt-in,
+    aggregated). Label Map B explicitly in the UI so no one confuses it with
+    auction records or police trace.
+
+  • Ethical design (non-negotiable in copy and UX):
+      - Opt-in only; state clearly this is not individual tracking.
+      - Aggregate or jitter coordinates on public heatmaps.
+      - “Decline” must still show the historical trace for that animal.
+
+Naming the second layer (“new zodiac network” or similar) signals addition, not
+replacement, of the archive.
+
+--------------------------------------------------------------------------------
+5. Pottery / workshop layer (unchanged role, aligned wording)
+--------------------------------------------------------------------------------
+
+  • Clay stays *metaphorical* — fragment, repair, copy vs. original — without
+    pretending the bronzes were ceramic.
+
+  • After visitors trace a head on Map A, a short making session can ask for a
+    small symbolic form (not a replica “national treasure”) and a conversation
+    on repatriation and provenance. Map A supplies stakes; the bench supplies
+    embodied pause.
+
+  • Optional: workshop output gets a sticker QR (animal-specific) so Map B nodes
+    correlate with “I made this in the workshop.”
+
+--------------------------------------------------------------------------------
+6. Practical combination sketch (three stations)
+--------------------------------------------------------------------------------
+
+  Station 1: fountain-demo.html — pick a head; read the map key (stops vs.
+             legs, certainty).
+
+  Station 2: Pottery — honest frame (paste error vs. deliberate metaphor), as in
+             the demo panel.
+
+  Station 3: Merch — animal-specific QR; poster: “You are one node in today’s
+             network.” Map B updates from aggregated scans.
+
+  Backend (minimal): store (animal_id, coarse_lat, coarse_lon, region_label,
+  created_at, campaign_id); serve hex bins or clusters to Map B.
+
+--------------------------------------------------------------------------------
+7. File references in this project
+--------------------------------------------------------------------------------
+
+  fountain-demo.html
+      — Leaflet map, HUD, timeline, legend, intro, pottery drawer.
+
+  zodiac-heads-map-data.en.json  (+ .json twin)
+      — originSiteId, sites, heads, keyDates, meta.references.
+
+  Bronze Heads of the Summer Palace - Research.md
+      — Essay, 2009 table, compass/clepsydra, precedents; add a short “Exhibit /
+        digital prototype” pointer to this .txt if you like.
+
+  map-exhibit-narrative-and-merch-QR.txt
+      — This note (design + alignment).
+
+  images/heads/*.jpg
+      — Local thumbnails; Commons URL fallback in the demo.
+
+--------------------------------------------------------------------------------
+8. Optional stub for Research.md (end of document)
+--------------------------------------------------------------------------------
+
+  Exhibit prototype — digital layer
+  A browser-based map (fountain-demo.html) plots each head from a shared origin
+  at Haiyantang through citation-keyed stops and inferred legs; certainty is
+  visible in marker and line styling. A second, optional layer — merchandise QR
+  codes — would collect opt-in, anonymized coarse locations to visualize a
+  contemporary “network” of engagement, explicitly not equivalent to historical
+  provenance. Full technical and ethical notes: map-exhibit-narrative-and-merch-QR.txt.
+
+================================================================================
+End of note
+================================================================================

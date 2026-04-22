@@ -1,0 +1,375 @@
+{
+  "meta": {
+    "locale": "en",
+    "title": "Haiyantang zodiac bronze heads (Old Summer Palace) — map dataset",
+    "description": "Compiled from English and Chinese Wikipedia, CCTV, Xinhua, ECNS, and other news sources for educational use. Provenance for several heads is incomplete; dragon and dog entries include disputed or unverified claims.",
+    "lastCompiled": "2026-04-21",
+    "fields": {
+      "animal": "Zodiac animal name in English",
+      "locationLabel": "Plain-language place name for map popups",
+      "lat": "Approximate WGS84 latitude; null if location unknown",
+      "lon": "Approximate WGS84 longitude; null if location unknown",
+      "mapCity": "City or region for grouping markers when coordinates are approximate",
+      "currentCustodian": "Institution currently exhibiting or stewarding the piece (may differ from legal owner)",
+      "ownerNotes": "Public donors, buyers, or collections mentioned in press and museum statements",
+      "keyDates": "Machine-readable anchors; see keyDatesLegend for glosses",
+      "status": "located = pin on map; unknown = no reliable coordinates; disputed = conflicting or unverified reports",
+      "originSiteId": "Site id in `sites` for the pre-1860 fountain installation (all twelve heads: yuanmingyuan / Haiyantang)"
+    },
+    "keyDatesLegend": {
+      "looted": "Looted during the destruction of the Old Summer Palace (Second Opium War)",
+      "auctionContested": "Christie's Paris sale (unpaid bid / political controversy)",
+      "returnedDonated": "Donated to Chinese authorities (Pinault ceremony)",
+      "polyPurchase": "Purchased at Hong Kong auction by China Poly Group",
+      "taiwanClaim": "Collector interview placing the head in Taiwan",
+      "parisAuctionReport": "Press report of a small Paris auction (authenticity debated)",
+      "hoPurchase": "Purchased by Stanley Ho before donation",
+      "donatedToNCHA": "Donated to China's National Cultural Heritage Administration",
+      "atYuanmingyuan": "Allocated to Old Summer Palace park for permanent display",
+      "hkAuctionCancelled": "Hong Kong sale suspended (authenticity / ethics)",
+      "thriftClaimPress": "U.S. thrift-store purchase reported in media (not authenticated)",
+      "hoFundedReturn": "Stanley Ho funded acquisition via repatriation foundation"
+    },
+    "references": [
+      {
+        "id": "wiki-en-bronze-heads",
+        "type": "encyclopedia",
+        "title": "Old Summer Palace bronze heads",
+        "container": "Wikipedia (English)",
+        "url": "https://en.wikipedia.org/wiki/Old_Summer_Palace_bronze_heads",
+        "accessed": "2026-04-21",
+        "note": "Overview, recovery years, current locations table, notes on disputed dragon and dog.",
+        "suggestedCitation": "Wikimedia Foundation. (n.d.). Old Summer Palace bronze heads. Wikipedia. Retrieved April 21, 2026, from https://en.wikipedia.org/wiki/Old_Summer_Palace_bronze_heads"
+      },
+      {
+        "id": "wiki-zh-bronze-heads",
+        "type": "encyclopedia",
+        "title": "Twelve zodiac bronze heads of Yuanmingyuan (Chinese Wikipedia entry)",
+        "container": "Wikipedia (Chinese)",
+        "url": "https://zh.wikipedia.org/wiki/%E5%9C%86%E6%98%8E%E5%9B%AD%E5%8D%81%E4%BA%8C%E7%94%9F%E8%82%96%E5%85%BD%E9%A6%96%E9%93%9C%E5%83%8F",
+        "accessed": "2026-04-21",
+        "note": "Chinese-language narrative on provenance: Poly Group, Stanley Ho, Pinault donation, 2009 auction, horse transfer.",
+        "suggestedCitation": "Wikimedia contributors. (n.d.). Twelve zodiac bronze heads of Yuanmingyuan. Chinese Wikipedia. Retrieved April 21, 2026, from https://zh.wikipedia.org/wiki/%E5%9C%86%E6%98%8E%E5%9B%AD%E5%8D%81%E4%BA%8C%E7%94%9F%E8%82%96%E5%85%BD%E9%A6%96%E9%93%9C%E5%83%8F"
+      },
+      {
+        "id": "mit-li-essay04",
+        "type": "scholarly",
+        "author": "Li, Lillian",
+        "year": "2012",
+        "title": "Relics & Controversy: The Controversy Surrounding the 12 Zodiac Animal Heads",
+        "container": "The Garden of Perfect Brightness III: Destruction, Looting, and Memory (1860–Present), MIT OpenCourseWare",
+        "url": "http://ocw.mit.edu/ans7870/21f/21f.027/garden_perfect_brightness_03/ymy3_essay04.html",
+        "accessed": "2026-04-21",
+        "note": "Academic context on looting, auctions, and repatriation debates.",
+        "suggestedCitation": "Li, L. (2012). Relics & controversy: The controversy surrounding the 12 zodiac animal heads. MIT OpenCourseWare. http://ocw.mit.edu/ans7870/21f/21f.027/garden_perfect_brightness_03/ymy3_essay04.html"
+      },
+      {
+        "id": "gov-cn-horse-2020",
+        "type": "government",
+        "title": "Horse head bronze statue returned to Yuanmingyuan (NCHA allocation, Zhengjue Temple display)",
+        "container": "Gov.cn / Xinhua News Agency",
+        "url": "https://www.gov.cn/xinwen/2020-12/02/content_5566334.html",
+        "accessed": "2026-04-21",
+        "note": "Official reporting on transfer to the Old Summer Palace, December 2020. Page in Chinese.",
+        "suggestedCitation": "Xinhua News Agency. (2020, December 2). Horse head bronze statue returned to Yuanmingyuan. Gov.cn. https://www.gov.cn/xinwen/2020-12/02/content_5566334.html"
+      },
+      {
+        "id": "cctv-five-heads-2023",
+        "type": "news",
+        "title": "Five bronze zodiac heads reunite at Yuanmingyuan after 163 years",
+        "container": "CCTV",
+        "url": "https://news.cctv.com/2023/10/20/ARTIrVT76SeAui8TmE6Y6NsQ231020.shtml",
+        "accessed": "2026-04-21",
+        "note": "October 2023 special exhibition (ox, tiger, monkey, pig, horse). Page in Chinese.",
+        "suggestedCitation": "CCTV. (2023, October 20). Five bronze zodiac heads reunite at Yuanmingyuan after 163 years. https://news.cctv.com/2023/10/20/ARTIrVT76SeAui8TmE6Y6NsQ231020.shtml"
+      },
+      {
+        "id": "ecns-five-heads-2023",
+        "type": "news",
+        "title": "Five zodiac fountain heads reunite at Old Summer Palace after 163-year lapse",
+        "container": "ECNS (China News Service, English)",
+        "url": "https://www.ecns.cn/news/cns-wire/2023-10-20/detail-ihcuappp4696885.shtml",
+        "accessed": "2026-04-21",
+        "note": "English wire report on the same 2023 reunion exhibition.",
+        "suggestedCitation": "ECNS. (2023, October 20). Five zodiac fountain heads reunite at Old Summer Palace after 163-year lapse. https://www.ecns.cn/news/cns-wire/2023-10-20/detail-ihcuappp4696885.shtml"
+      },
+      {
+        "id": "xinhua-pinault-2013",
+        "type": "news",
+        "title": "Pinault family announces donation of Yuanmingyuan bronze heads to China",
+        "container": "Xinhua News Agency",
+        "url": "http://news.xinhuanet.com/world/2013-04/26/c_115561084.html",
+        "accessed": "2026-04-21",
+        "note": "2013 donation of rat and rabbit heads. Original article in Chinese.",
+        "suggestedCitation": "Xinhua News Agency. (2013, April 26). Pinault family announces donation of Yuanmingyuan bronze heads to China. http://news.xinhuanet.com/world/2013-04/26/c_115561084.html"
+      },
+      {
+        "id": "chinanews-missing-2013",
+        "type": "news",
+        "title": "Where are the Yuanmingyuan bronze heads? Snake, goat, rooster, and dog still unaccounted for",
+        "container": "China News Service",
+        "url": "https://www.chinanews.com.cn/cul/2013/04-27/4770701.shtml",
+        "accessed": "2026-04-21",
+        "note": "Status of missing heads as of 2013 reporting. Page in Chinese.",
+        "suggestedCitation": "China News Service. (2013, April 27). Where are the Yuanmingyuan bronze heads? https://www.chinanews.com.cn/cul/2013/04-27/4770701.shtml"
+      },
+      {
+        "id": "huffpost-2013-return",
+        "type": "news",
+        "title": "Looted bronzes return to China: Animal heads were taken from Beijing palace in 1860",
+        "container": "HuffPost",
+        "url": "https://www.huffpost.com/entry/looted-bronzes-return-china_n_3516133.html",
+        "accessed": "2026-04-21",
+        "note": "Western press on the 2013 return of the rat and rabbit heads.",
+        "suggestedCitation": "HuffPost. (2013, June 28). Looted bronzes return to China: Animal heads were taken from Beijing palace in 1860. https://www.huffpost.com/entry/looted-bronzes-return-china_n_3516133.html"
+      },
+      {
+        "id": "bbc-2009-auction",
+        "type": "news",
+        "title": "Chinese zodiac statues / Christie's Paris auction (rat and rabbit heads)",
+        "container": "BBC News",
+        "url": "http://news.bbc.co.uk/2/hi/asia-pacific/7911691.stm",
+        "accessed": "2026-04-21",
+        "note": "Contemporary reporting on the 2009 auction controversy.",
+        "suggestedCitation": "BBC News. (2009, February). Chinese zodiac statues: Christie's Paris auction. http://news.bbc.co.uk/2/hi/asia-pacific/7911691.stm"
+      },
+      {
+        "id": "antiques-dragon-2019",
+        "type": "news",
+        "title": "Has another Old Summer Palace zodiac fountain head been found?",
+        "container": "Antiques and the Arts Weekly",
+        "url": "https://www.antiquesandthearts.com/has-another-old-summer-palace-zodiac-fountain-head-been-found/",
+        "accessed": "2026-04-21",
+        "note": "Discusses the disputed 2018 Paris sale and authenticity questions (dragon).",
+        "suggestedCitation": "Antiques and the Arts Weekly. (2019, January 8). Has another Old Summer Palace zodiac fountain head been found? https://www.antiquesandthearts.com/has-another-old-summer-palace-zodiac-fountain-head-been-found/"
+      },
+      {
+        "id": "chinanews-dog-2009",
+        "type": "news",
+        "title": "U.S. resident reports thrift-store purchase of possible Yuanmingyuan dog head",
+        "container": "China News Service",
+        "url": "https://www.chinanews.com.cn/cul/news/2009/04-29/1668638.shtml",
+        "accessed": "2026-04-21",
+        "note": "Press item on an unverified claim; use with caution. Page in Chinese.",
+        "suggestedCitation": "China News Service. (2009, April 29). U.S. resident reports thrift-store purchase of possible Yuanmingyuan dog head. https://www.chinanews.com.cn/cul/news/2009/04-29/1668638.shtml"
+      }
+    ]
+  },
+  "sites": [
+    {
+      "id": "yuanmingyuan",
+      "label": "Old Summer Palace (Yuanmingyuan, 圆明园) — Haiyantang zodiac fountain (shared origin for all twelve heads; ruins / later horse gallery nearby)",
+      "lat": 40.0083,
+      "lon": 116.2936
+    },
+    {
+      "id": "nmc",
+      "label": "National Museum of China, Beijing",
+      "lat": 39.9042,
+      "lon": 116.3914
+    },
+    {
+      "id": "poly",
+      "label": "Poly Art Museum, Beijing",
+      "lat": 39.9208,
+      "lon": 116.4336
+    }
+  ],
+  "heads": [
+    {
+      "animal": "Rat",
+      "originSiteId": "yuanmingyuan",
+      "locationLabel": "National Museum of China, Beijing",
+      "siteId": "nmc",
+      "lat": 39.9042,
+      "lon": 116.3914,
+      "mapCity": "Beijing",
+      "currentCustodian": "National Museum of China",
+      "ownerNotes": "Donated in 2013 by François-Henri Pinault (Kering; then major Christie's shareholder) to Chinese authorities. Previously in the Yves Saint Laurent–Pierre Bergé collection.",
+      "keyDates": {
+        "looted": "1860",
+        "auctionContested": "2009-02-25",
+        "returnedDonated": "2013-06-28"
+      },
+      "status": "located"
+    },
+    {
+      "animal": "Ox",
+      "originSiteId": "yuanmingyuan",
+      "locationLabel": "Poly Art Museum, Beijing",
+      "siteId": "poly",
+      "lat": 39.9208,
+      "lon": 116.4336,
+      "mapCity": "Beijing",
+      "currentCustodian": "Poly Art Museum (China Poly Group)",
+      "ownerNotes": "China Poly Group acquired the head at Hong Kong sales (Christie's / Sotheby's) in 2000. Earlier circulation reportedly included Taiwanese private collections.",
+      "keyDates": {
+        "looted": "1860",
+        "polyPurchase": "2000-04"
+      },
+      "status": "located"
+    },
+    {
+      "animal": "Tiger",
+      "originSiteId": "yuanmingyuan",
+      "locationLabel": "Poly Art Museum, Beijing",
+      "siteId": "poly",
+      "lat": 39.9208,
+      "lon": 116.4336,
+      "mapCity": "Beijing",
+      "currentCustodian": "Poly Art Museum (China Poly Group)",
+      "ownerNotes": "Acquired with the ox and monkey by Poly Group in Hong Kong, 2000.",
+      "keyDates": {
+        "looted": "1860",
+        "polyPurchase": "2000-04"
+      },
+      "status": "located"
+    },
+    {
+      "animal": "Rabbit",
+      "originSiteId": "yuanmingyuan",
+      "locationLabel": "National Museum of China, Beijing",
+      "siteId": "nmc",
+      "lat": 39.9042,
+      "lon": 116.3914,
+      "mapCity": "Beijing",
+      "currentCustodian": "National Museum of China",
+      "ownerNotes": "Same 2013 Pinault donation as the rat head.",
+      "keyDates": {
+        "looted": "1860",
+        "auctionContested": "2009-02-25",
+        "returnedDonated": "2013-06-28"
+      },
+      "status": "located"
+    },
+    {
+      "animal": "Dragon",
+      "originSiteId": "yuanmingyuan",
+      "locationLabel": "Unknown — Taiwan claim (2009) and Paris auction report (2018) are unverified",
+      "siteId": null,
+      "lat": null,
+      "lon": null,
+      "mapCity": null,
+      "currentCustodian": null,
+      "ownerNotes": "Collector Wang Du stated in a 2009 interview that the dragon was in Taiwan. In 2018, researcher Liu Yang and Chinese media described a Paris small-auction sale (~24 million RMB) to a Chinese buyer; specialists have not universally accepted the piece as the Yuanmingyuan original.",
+      "keyDates": {
+        "looted": "1860",
+        "taiwanClaim": "2009-03",
+        "parisAuctionReport": "2018-12-17"
+      },
+      "status": "disputed"
+    },
+    {
+      "animal": "Snake",
+      "originSiteId": "yuanmingyuan",
+      "locationLabel": "Unknown — no confirmed public sighting",
+      "siteId": null,
+      "lat": null,
+      "lon": null,
+      "mapCity": null,
+      "currentCustodian": null,
+      "ownerNotes": null,
+      "keyDates": {
+        "looted": "1860"
+      },
+      "status": "unknown"
+    },
+    {
+      "animal": "Horse",
+      "originSiteId": "yuanmingyuan",
+      "locationLabel": "Old Summer Palace — Zhengjue Temple (Wenshu Pavilion)",
+      "siteId": "yuanmingyuan",
+      "lat": 40.0083,
+      "lon": 116.2936,
+      "mapCity": "Beijing",
+      "currentCustodian": "Old Summer Palace Park administration (permanent display after heritage-agency transfer)",
+      "ownerNotes": "Stanley Ho bought the head in 2007 (widely reported at about 69.1 million HKD) and donated it to the National Cultural Heritage Administration in 2019. It was shown at the Capital Museum and the National Museum before transfer to Yuanmingyuan on 1 December 2020.",
+      "keyDates": {
+        "looted": "1860",
+        "hoPurchase": "2007-09",
+        "donatedToNCHA": "2019-11",
+        "atYuanmingyuan": "2020-12-01"
+      },
+      "status": "located"
+    },
+    {
+      "animal": "Goat",
+      "originSiteId": "yuanmingyuan",
+      "locationLabel": "Unknown",
+      "siteId": null,
+      "lat": null,
+      "lon": null,
+      "mapCity": null,
+      "currentCustodian": null,
+      "ownerNotes": null,
+      "keyDates": {
+        "looted": "1860"
+      },
+      "status": "unknown"
+    },
+    {
+      "animal": "Monkey",
+      "originSiteId": "yuanmingyuan",
+      "locationLabel": "Poly Art Museum, Beijing",
+      "siteId": "poly",
+      "lat": 39.9208,
+      "lon": 116.4336,
+      "mapCity": "Beijing",
+      "currentCustodian": "Poly Art Museum (China Poly Group)",
+      "ownerNotes": "Acquired by Poly Group in Hong Kong, 2000.",
+      "keyDates": {
+        "looted": "1860",
+        "polyPurchase": "2000-04"
+      },
+      "status": "located"
+    },
+    {
+      "animal": "Rooster",
+      "originSiteId": "yuanmingyuan",
+      "locationLabel": "Unknown",
+      "siteId": null,
+      "lat": null,
+      "lon": null,
+      "mapCity": null,
+      "currentCustodian": null,
+      "ownerNotes": null,
+      "keyDates": {
+        "looted": "1860"
+      },
+      "status": "unknown"
+    },
+    {
+      "animal": "Dog",
+      "originSiteId": "yuanmingyuan",
+      "locationLabel": "Unknown — 2003 Hong Kong sale called off; 2009 U.S. thrift-store story not authenticated",
+      "siteId": null,
+      "lat": null,
+      "lon": null,
+      "mapCity": null,
+      "currentCustodian": null,
+      "ownerNotes": "Zhenguan International planned a 2003 Hong Kong auction of a dog head but halted it amid authenticity and ethics concerns. In 2009, Virginia resident Andy Zheng told press he had bought a possible dog head for about USD 1,000; experts did not confirm it as the Yuanmingyuan bronze.",
+      "keyDates": {
+        "looted": "1860",
+        "hkAuctionCancelled": "2003-10",
+        "thriftClaimPress": "2009-01"
+      },
+      "status": "disputed"
+    },
+    {
+      "animal": "Pig",
+      "originSiteId": "yuanmingyuan",
+      "locationLabel": "Poly Art Museum, Beijing",
+      "siteId": "poly",
+      "lat": 39.9208,
+      "lon": 116.4336,
+      "mapCity": "Beijing",
+      "currentCustodian": "Poly Art Museum (China Poly Group)",
+      "ownerNotes": "A U.S. owner transferred the head to the National Foundation for Rescuing Lost Overseas Cultural Relics; Stanley Ho funded the purchase (~2003) and it was donated to Poly with the other Poly-held heads.",
+      "keyDates": {
+        "looted": "1860",
+        "hoFundedReturn": "2003"
+      },
+      "status": "located"
+    }
+  ]
+}
